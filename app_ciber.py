@@ -1,7 +1,6 @@
 import streamlit as st
 import time
 import pandas as pd
-import random
 
 # --- CONFIGURACIÓN DE PÁGINA ---
 st.set_page_config(page_title="MindBalance AI", page_icon="🧠", layout="wide")
@@ -31,13 +30,13 @@ with st.sidebar:
     st.write("---")
     menu = st.radio(
         "Navega por la app:",
-        ["📊 Análisis Predictivo", "🧘‍♂️ Juego de Respiración", "💬 Comunidad Anónima", "💡 Recomendaciones"]
+        ["📊 Análisis Predictivo", "🧘‍♂️ Juego de Respiración", "🐣 Mascota Virtual", "💬 Comunidad Anónima", "💡 Recomendaciones"]
     )
     st.write("---")
     st.info("💡 *Esta app es un prototipo educativo de ciberpsicología.*")
 
 # ==========================================
-# PÁGINA 1: ANÁLISIS (Tu código original mejorado)
+# PÁGINA 1: ANÁLISIS (Predictivo)
 # ==========================================
 if menu == "📊 Análisis Predictivo":
     st.markdown("<h1 style='text-align: center;'>📊 Análisis de Bienestar Digital</h1>", unsafe_allow_html=True)
@@ -74,7 +73,7 @@ if menu == "📊 Análisis Predictivo":
             st.info("👈 Completa tu perfil a la izquierda y presiona 'Iniciar Análisis'.")
 
 # ==========================================
-# PÁGINA 2: JUEGO DE RESPIRACIÓN (Didáctico)
+# PÁGINA 2: JUEGO DE RESPIRACIÓN
 # ==========================================
 elif menu == "🧘‍♂️ Juego de Respiración":
     st.markdown("<h1 style='text-align: center;'>🧘‍♂️ Burbuja de Calma</h1>", unsafe_allow_html=True)
@@ -82,16 +81,13 @@ elif menu == "🧘‍♂️ Juego de Respiración":
     
     if st.button("▶️ Iniciar Juego de Respiración"):
         placeholder = st.empty()
-        for ciclo in range(3): # 3 ciclos
-            # Inhala
+        for ciclo in range(3):
             for i in range(4, 0, -1):
                 placeholder.markdown(f"<h1 style='text-align: center; color: #4CAF50; font-size: 100px;'>🟢</h1><h3 style='text-align: center;'>Inhala... {i}</h3>", unsafe_allow_html=True)
                 time.sleep(1)
-            # Sostén
             for i in range(4, 0, -1):
                 placeholder.markdown(f"<h1 style='text-align: center; color: #FF9800; font-size: 100px;'>🟡</h1><h3 style='text-align: center;'>Sostén... {i}</h3>", unsafe_allow_html=True)
                 time.sleep(1)
-            # Exhala
             for i in range(4, 0, -1):
                 placeholder.markdown(f"<h1 style='text-align: center; color: #2196F3; font-size: 100px;'>🔵</h1><h3 style='text-align: center;'>Exhala... {i}</h3>", unsafe_allow_html=True)
                 time.sleep(1)
@@ -100,13 +96,77 @@ elif menu == "🧘‍♂️ Juego de Respiración":
         st.balloons()
 
 # ==========================================
-# PÁGINA 3: COMUNIDAD ANÓNIMA (Social)
+# PÁGINA 3: MASCOTA VIRTUAL
+# ==========================================
+elif menu == "🐣 Mascota Virtual":
+    st.markdown("<h1 style='text-align: center;'>🐣 Tu Mascota de Descanso Digital</h1>", unsafe_allow_html=True)
+    st.write("Deja el celular y deja que tu mascota duerma. ¡Gana XP y evoluciona!")
+    
+    if 'estado_mascota' not in st.session_state: st.session_state.estado_mascota = 'idle'
+    if 'xp' not in st.session_state: st.session_state.xp = 0
+    if 'evolucion' not in st.session_state: st.session_state.evolucion = "🥚 Huevo"
+    
+    def actualizar_evolucion():
+        if st.session_state.xp >= 100: st.session_state.evolucion = "🦅 Adulto"
+        elif st.session_state.xp >= 50: st.session_state.evolucion = "🐥 Joven"
+        elif st.session_state.xp >= 20: st.session_state.evolucion = "🐣 Bebé"
+        else: st.session_state.evolucion = "🥚 Huevo"
+
+    col_mascota, col_acciones = st.columns([1, 1])
+    
+    with col_mascota:
+        st.write("### Tu Mascota")
+        if st.session_state.estado_mascota == 'idle':
+            st.markdown("<h1 style='text-align: center; font-size: 150px;'>🐣</h1>", unsafe_allow_html=True)
+            st.info("Tu mascota está despierta y esperando.")
+        elif st.session_state.estado_mascota == 'sleeping':
+            st.markdown("<h1 style='text-align: center; font-size: 150px;'>😴</h1>", unsafe_allow_html=True)
+            st.warning("Mascota durmiendo... ¡No toques el celular!")
+        elif st.session_state.estado_mascota == 'happy':
+            st.markdown("<h1 style='text-align: center; font-size: 150px;'>😄</h1>", unsafe_allow_html=True)
+            st.success("¡Mascota feliz! Descanso completado.")
+        elif st.session_state.estado_mascota == 'tired':
+            st.markdown("<h1 style='text-align: center; font-size: 150px;'>😫</h1>", unsafe_allow_html=True)
+            st.error("Mascota cansada... Desbloqueaste el celular antes de tiempo.")
+
+    with col_acciones:
+        st.write("### Panel de Control")
+        st.metric(label="Etapa de Evolución", value=st.session_state.evolucion)
+        st.metric(label="Experiencia (XP)", value=f"{st.session_state.xp} / 100")
+        
+        st.write("---")
+        st.write("**Configurar Descanso Digital:**")
+        minutos_descanso = st.slider("Tiempo de descanso (minutos):", 1, 60, 15)
+        
+        if st.session_state.estado_mascota in ['idle', 'happy', 'tired']:
+            if st.button("🌙 Iniciar Descanso Digital"):
+                st.session_state.estado_mascota = 'sleeping'
+                st.rerun()
+
+        if st.session_state.estado_mascota == 'sleeping':
+            st.write(f"⏳ Simulando bloqueo por {minutos_descanso} minutos...")
+            if st.button("✅ Simular que completé el tiempo"):
+                st.session_state.estado_mascota = 'happy'
+                st.session_state.xp += 15
+                actualizar_evolucion()
+                st.balloons()
+                st.rerun()
+            if st.button("❌ Simular que desbloqueé antes"):
+                st.session_state.estado_mascota = 'tired'
+                st.rerun()
+        
+        if st.session_state.estado_mascota in ['happy', 'tired']:
+            if st.button("Volver al inicio"):
+                st.session_state.estado_mascota = 'idle'
+                st.rerun()
+
+# ==========================================
+# PÁGINA 4: COMUNIDAD ANÓNIMA
 # ==========================================
 elif menu == "💬 Comunidad Anónima":
     st.markdown("<h1 style='text-align: center;'>💬 Muro de Experiencias</h1>", unsafe_allow_html=True)
     st.write("Comparte cómo te sientes o lee experiencias de otros. Todo es 100% anónimo.")
     
-    # Inicializar memoria de la app
     if 'experiencias' not in st.session_state:
         st.session_state.experiencias = [
             "Hoy dejé el celular en otra habitación por 2 horas y me sentí libre. ¡Recomendado!",
@@ -114,7 +174,6 @@ elif menu == "💬 Comunidad Anónima":
             "Descubrí que salir a caminar sin música me ayuda a desconectarme."
         ]
 
-    # Formulario para escribir
     with st.form("nueva_experiencia"):
         nueva = st.text_area("Escribe tu experiencia (anónima):")
         enviado = st.form_submit_button("Publicar en el muro")
@@ -122,30 +181,57 @@ elif menu == "💬 Comunidad Anónima":
             st.session_state.experiencias.insert(0, nueva)
             st.success("¡Gracias por compartir!")
 
-    # Mostrar experiencias
     st.write("### Últimas experiencias:")
     for exp in st.session_state.experiencias:
         with st.chat_message("user"):
             st.write(exp)
 
 # ==========================================
-# PÁGINA 4: RECOMENDACIONES (Dinámico)
+# PÁGINA 5: RECOMENDACIONES (Empático)
 # ==========================================
 elif menu == "💡 Recomendaciones":
-    st.markdown("<h1 style='text-align: center;'>💡 Consejos para tu Bienestar Digital</h1>", unsafe_allow_html=True)
+    st.markdown("<h1 style='text-align: center;'>💡 Espacio de Escucha y Apoyo</h1>", unsafe_allow_html=True)
+    st.markdown("<p style='text-align: center; color: #A0A0A0;'>Un lugar seguro para reflexionar sobre tu relación con la tecnología.</p>", unsafe_allow_html=True)
+    st.write("---")
     
-    emocion = st.selectbox("¿Cómo te sientes hoy usando el celular?", ["Ansioso/a", "Cansado/a", "Tranquilo/a", "Estresado/a"])
+    emocion = st.selectbox("¿Cómo te sientes hoy respecto a tu uso del celular?", ["Selecciona una opción...", "Me siento ansioso/a o inquieto/a", "Estoy agotado/a o cansado/a", "Me siento tranquilo/a y en control", "Me siento estresado/a por las redes"])
     
-    if st.button("Dame un consejo"):
-        if emocion == "Ansioso/a":
-            st.info("🧘‍♀️ **Consejo:** Haz la regla 3-3-3. Mira 3 cosas a tu alrededor, escucha 3 sonidos y mueve 3 partes de tu cuerpo. Te ayudará a volver al presente.")
-            st.markdown("> *Recuerda: La ansiedad por desconexión es normal, tu cerebro está pidiendo dopamina. No te castigues.*")
-        elif emocion == "Cansado/a":
-            st.info("😴 **Consejo:** Activa el 'Modo Nocturno' y el filtro de luz azul en tu celular 2 horas antes de dormir.")
-            st.markdown("> *El insomnio digital es real. Tu cerebro necesita oscuridad para producir melatonina.*")
-        elif emocion == "Estresado/a":
-            st.info("💨 **Consejo:** Descarga una app de meditación o simplemente cierra los ojos y respira profundo 5 veces.")
-            st.markdown("> *El estrés te hace hacer 'doomscrolling' (scrollear noticias malas). Intenta hacer una pausa.*")
-        else:
-            st.info("🌿 **Consejo:** ¡Sigue así! Aprovecha este momento de calma para leer un libro o salir a caminar sin el celular.")
-            st.markdown("> *Aprovecha tu bienestar para reforzar hábitos saludables.*")
+    if st.button("Quiero recibir apoyo"):
+        if emocion == "Selecciona una opción...":
+            st.warning("Por favor, selecciona cómo te sientes para poder ayudarte mejor.")
+        elif emocion == "Me siento ansioso/a o inquieto/a":
+            st.markdown("""
+            <div style="background-color: #1E2129; padding: 20px; border-radius: 10px; border-left: 5px solid #FF9800;">
+                <h4 style="color: #FF9800;">Te escuchamos...</h4>
+                <p>Es completamente normal sentir ansiedad cuando no estás revisando el celular. Tu cerebro se ha acostumbrado a una dosis rápida de dopamina y ahora le está pidiendo más. <strong>No te castigues por sentirte así.</strong></p>
+                <p><strong>Un pequeño paso:</strong> Haz la regla 3-3-3. Mira 3 cosas a tu alrededor, escucha 3 sonidos y mueve 3 partes de tu cuerpo.</p>
+                <p><em>"La ansiedad por desconexión es una señal de que necesitas un respiro, no un castigo."</em></p>
+            </div>
+            """, unsafe_allow_html=True)
+        elif emocion == "Estoy agotado/a o cansado/a":
+            st.markdown("""
+            <div style="background-color: #1E2129; padding: 20px; border-radius: 10px; border-left: 5px solid #2196F3;">
+                <h4 style="color: #2196F3;">Descansa, lo mereces...</h4>
+                <p>El cansancio digital es real. Las pantallas emiten luz azul que altera tu sueño. <strong>No eres débil por estar agotado, tu cuerpo te está pidiendo pausa.</strong></p>
+                <p><strong>Un pequeño paso:</strong> Activa el filtro de luz cálida en tu celular y deja el celular fuera de tu habitación esta noche.</p>
+                <p><em>"Tu valor no se mide por tu productividad ni por tus notificaciones."</em></p>
+            </div>
+            """, unsafe_allow_html=True)
+        elif emocion == "Me siento estresado/a por las redes":
+            st.markdown("""
+            <div style="background-color: #1E2129; padding: 20px; border-radius: 10px; border-left: 5px solid #F44336;">
+                <h4 style="color: #F44336;">Respira, el mundo puede esperar...</h4>
+                <p>El scroll infinito está diseñado para atraparte, <strong>no es tu culpa caer en él.</strong></p>
+                <p><strong>Un pequeño paso:</strong> Inhala contando hasta 4 y exhala contando hasta 6. Silencia las notificaciones de las apps que más te generan estrés.</p>
+                <p><em>"No tienes que estar disponible para todos, todo el tiempo. Tu paz mental es prioridad."</em></p>
+            </div>
+            """, unsafe_allow_html=True)
+        elif emocion == "Me siento tranquilo/a y en control":
+            st.markdown("""
+            <div style="background-color: #1E2129; padding: 20px; border-radius: 10px; border-left: 5px solid #4CAF50;">
+                <h4 style="color: #4CAF50;">¡Nos alegra mucho leer esto!</h4>
+                <p>Has logrado un equilibrio saludable. Reconocerlo es el primer paso para mantenerlo. <strong>Estás haciendo un gran trabajo cuidando de ti.</strong></p>
+                <p><strong>Un pequeño paso:</strong> Aprovecha esta energía para hacer algo que te desconecte: leer un libro físico o caminar sin celular.</p>
+                <p><em>"El bienestar digital no significa eliminar la tecnología, sino usarla de forma consciente."</em></p>
+            </div>
+            """, unsafe_allow_html=True)
