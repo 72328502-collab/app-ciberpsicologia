@@ -166,6 +166,10 @@ elif menu == "🐣 Mascota Virtual":
                 st.info(f"⏳ **Reto en curso.** Te faltan **{int(tiempo_restante)} minutos** para ganar tu recompensa.")
                 st.write("Cierra la app y vuelve cuando termine el tiempo para reclamar tu premio.")
                 
+                # Botón para actualizar el tiempo manualmente
+                if st.button("🔄 Actualizar tiempo"):
+                    st.rerun()
+                
                 if st.button("❌ Me distraje y tomé el celular"):
                     st.session_state.estado_mascota = 'tired'
                     st.session_state.tiempo_inicio = None
