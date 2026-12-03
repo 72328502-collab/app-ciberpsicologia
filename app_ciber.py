@@ -1,6 +1,7 @@
 import streamlit as st
 import time
 import pandas as pd
+import datetime
 
 # --- CONFIGURACIÓN DE PÁGINA ---
 st.set_page_config(page_title="MindBalance AI", page_icon="🧠", layout="wide")
@@ -96,16 +97,20 @@ elif menu == "🧘‍♂️ Juego de Respiración":
         st.balloons()
 
 # ==========================================
-# PÁGINA 3: MASCOTA VIRTUAL
+# PÁGINA 3: MASCOTA VIRTUAL Y RECOMPENSAS
 # ==========================================
 elif menu == "🐣 Mascota Virtual":
     st.markdown("<h1 style='text-align: center;'>🐣 Tu Mascota de Descanso Digital</h1>", unsafe_allow_html=True)
-    st.write("Deja el celular y deja que tu mascota duerma. ¡Gana XP y evoluciona!")
+    st.write("Deja el celular, cumple tu reto y gana recompensas para tu mascota.")
     
     if 'estado_mascota' not in st.session_state: st.session_state.estado_mascota = 'idle'
     if 'xp' not in st.session_state: st.session_state.xp = 0
+    if 'monedas' not in st.session_state: st.session_state.monedas = 0
+    if 'medallas' not in st.session_state: st.session_state.medallas = []
     if 'evolucion' not in st.session_state: st.session_state.evolucion = "🥚 Huevo"
-    
+    if 'tiempo_inicio' not in st.session_state: st.session_state.tiempo_inicio = None
+    if 'duracion_objetivo' not in st.session_state: st.session_state.duracion_objetivo = 0
+
     def actualizar_evolucion():
         if st.session_state.xp >= 100: st.session_state.evolucion = "🦅 Adulto"
         elif st.session_state.xp >= 50: st.session_state.evolucion = "🐥 Joven"
@@ -118,45 +123,71 @@ elif menu == "🐣 Mascota Virtual":
         st.write("### Tu Mascota")
         if st.session_state.estado_mascota == 'idle':
             st.markdown("<h1 style='text-align: center; font-size: 150px;'>🐣</h1>", unsafe_allow_html=True)
-            st.info("Tu mascota está despierta y esperando.")
+            st.info("Tu mascota quiere jugar. ¡Inicia un reto de descanso!")
         elif st.session_state.estado_mascota == 'sleeping':
             st.markdown("<h1 style='text-align: center; font-size: 150px;'>😴</h1>", unsafe_allow_html=True)
-            st.warning("Mascota durmiendo... ¡No toques el celular!")
+            st.warning("Shhh... Tu mascota está durmiendo. ¡No toques el celular!")
         elif st.session_state.estado_mascota == 'happy':
             st.markdown("<h1 style='text-align: center; font-size: 150px;'>😄</h1>", unsafe_allow_html=True)
-            st.success("¡Mascota feliz! Descanso completado.")
+            st.success("¡Tu mascota está feliz! Has completado tu reto.")
         elif st.session_state.estado_mascota == 'tired':
             st.markdown("<h1 style='text-align: center; font-size: 150px;'>😫</h1>", unsafe_allow_html=True)
-            st.error("Mascota cansada... Desbloqueaste el celular antes de tiempo.")
+            st.error("Mascota cansada. Tomaste el celular antes de tiempo.")
 
     with col_acciones:
         st.write("### Panel de Control")
-        st.metric(label="Etapa de Evolución", value=st.session_state.evolucion)
-        st.metric(label="Experiencia (XP)", value=f"{st.session_state.xp} / 100")
+        
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Etapa", st.session_state.evolucion)
+        c2.metric("XP", f"{st.session_state.xp}/100")
+        c3.metric("Monedas 🪙", st.session_state.monedas)
+        
+        if st.session_state.medallas:
+            st.write(f"**Tus Medallas:** {' '.join(st.session_state.medallas)}")
         
         st.write("---")
-        st.write("**Configurar Descanso Digital:**")
-        minutos_descanso = st.slider("Tiempo de descanso (minutos):", 1, 60, 15)
         
         if st.session_state.estado_mascota in ['idle', 'happy', 'tired']:
-            if st.button("🌙 Iniciar Descanso Digital"):
+            st.write("**Configurar Reto de Descanso:**")
+            minutos_descanso = st.slider("¿Cuántos minutos vas a dejar el celular?", 1, 60, 15)
+            
+            if st.button("🌙 Aceptar el Reto y Bloquear"):
                 st.session_state.estado_mascota = 'sleeping'
+                st.session_state.tiempo_inicio = datetime.datetime.now()
+                st.session_state.duracion_objetivo = minutos_descanso
                 st.rerun()
 
         if st.session_state.estado_mascota == 'sleeping':
-            st.write(f"⏳ Simulando bloqueo por {minutos_descanso} minutos...")
-            if st.button("✅ Simular que completé el tiempo"):
-                st.session_state.estado_mascota = 'happy'
-                st.session_state.xp += 15
-                actualizar_evolucion()
-                st.balloons()
-                st.rerun()
-            if st.button("❌ Simular que desbloqueé antes"):
-                st.session_state.estado_mascota = 'tired'
-                st.rerun()
+            tiempo_actual = datetime.datetime.now()
+            tiempo_transcurrido = (tiempo_actual - st.session_state.tiempo_inicio).total_seconds() / 60
+            tiempo_restante = st.session_state.duracion_objetivo - tiempo_transcurrido
+            
+            if tiempo_restante > 0:
+                st.info(f"⏳ **Reto en curso.** Te faltan **{int(tiempo_restante)} minutos** para ganar tu recompensa.")
+                st.write("Cierra la app y vuelve cuando termine el tiempo para reclamar tu premio.")
+                
+                if st.button("❌ Me distraje y tomé el celular"):
+                    st.session_state.estado_mascota = 'tired'
+                    st.session_state.tiempo_inicio = None
+                    st.rerun()
+            else:
+                st.success("🎉 ¡El tiempo ha terminado! Reclama tu recompensa.")
+                if st.button("🎁 Reclamar Recompensa"):
+                    st.session_state.estado_mascota = 'happy'
+                    st.session_state.xp += 20
+                    st.session_state.monedas += 10
+                    
+                    if len(st.session_state.medallas) == 0 and st.session_state.duracion_objetivo >= 15:
+                        st.session_state.medallas.append("🥉 Primer Descanso")
+                    elif len(st.session_state.medallas) == 1 and st.session_state.duracion_objetivo >= 30:
+                        st.session_state.medallas.append("🥈 Maestro del Tiempo")
+                        
+                    actualizar_evolucion()
+                    st.balloons()
+                    st.rerun()
         
-        if st.session_state.estado_mascota in ['happy', 'tired']:
-            if st.button("Volver al inicio"):
+        if st.session_state.estado_mascota == 'tired':
+            if st.button("Intentar de nuevo"):
                 st.session_state.estado_mascota = 'idle'
                 st.rerun()
 
